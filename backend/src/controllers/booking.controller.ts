@@ -12,3 +12,16 @@ export const bookEvent = asyncHandler(async (req: Request, res: Response): Promi
   const booking = await bookingService.bookTickets(user.userId, eventId, tickets);
   res.status(201).json({ booking });
 });
+
+export const getMyBookings = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+  const user = getAuthenticatedUser(req);
+  const bookings = await bookingService.getMyBookings(user.userId);
+  res.status(200).json({ bookings });
+});
+
+export const cancelBooking = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+  const user = getAuthenticatedUser(req);
+  const bookingId = parsePositiveIntId(String(req.params.id), 'booking ID');
+  const booking = await bookingService.cancelBooking(user.userId, bookingId);
+  res.status(200).json({ booking });
+});
