@@ -20,7 +20,8 @@ vi.mock('../src/api/client', async () => {
   };
 });
 
-const mockedApi = vi.mocked(apiClient);
+const mockedGet = vi.mocked(apiClient.get);
+const mockedPost = vi.mocked(apiClient.post);
 
 function setAuthUser(role: Role) {
   localStorage.setItem(TOKEN_STORAGE_KEY, 'test-jwt-token');
@@ -86,7 +87,7 @@ describe('EventsDashboard', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.clearAllMocks();
-    mockedApi.get.mockResolvedValue({ data: { events: sampleEvents } });
+    mockedGet.mockResolvedValue({ data: { events: sampleEvents } });
   });
 
   it('disables Book button with "Sold Out" when seatsAvailable === 0 and "Event Started" when event is in the past', async () => {
@@ -145,11 +146,11 @@ describe('EventsDashboard', () => {
     await user.type(screen.getByLabelText(/start date/i), '2027-01-01');
     await user.type(screen.getByLabelText(/end date/i), '2027-12-31');
 
-    mockedApi.get.mockResolvedValueOnce({ data: { events: [sampleEvents[0]] } });
+    mockedGet.mockResolvedValueOnce({ data: { events: [sampleEvents[0]] } });
     await user.click(screen.getByRole('button', { name: /search/i }));
 
     await waitFor(() => {
-      expect(mockedApi.get).toHaveBeenCalledWith('/events/search', {
+      expect(mockedGet).toHaveBeenCalledWith('/events/search', {
         params: {
           name: 'TypeScript',
           venue: 'Moscone',
@@ -162,18 +163,18 @@ describe('EventsDashboard', () => {
       });
     });
 
-    mockedApi.get.mockResolvedValueOnce({ data: { events: sampleEvents } });
+    mockedGet.mockResolvedValueOnce({ data: { events: sampleEvents } });
     await user.click(screen.getByRole('button', { name: /reset filters/i }));
 
     await waitFor(() => {
-      expect(mockedApi.get).toHaveBeenLastCalledWith('/events');
+      expect(mockedGet).toHaveBeenLastCalledWith('/events');
     });
   });
 
   it('opens booking modal, updates live total price, and submits booking', async () => {
     setAuthUser('USER');
     const user = userEvent.setup();
-    mockedApi.post.mockResolvedValueOnce({
+    mockedPost.mockResolvedValueOnce({
       data: {
         booking: {
           id: 99,
@@ -191,7 +192,7 @@ describe('EventsDashboard', () => {
 
     await user.click(screen.getByRole('button', { name: 'Book' }));
 
-    const qtyInput = screen.getByLabelText(/tickets/i);
+    const qtyInput = screen.getByLabelText(/number of tickets/i);
     await user.clear(qtyInput);
     await user.type(qtyInput, '3');
 
@@ -200,7 +201,7 @@ describe('EventsDashboard', () => {
     await user.click(screen.getByRole('button', { name: /confirm booking/i }));
 
     await waitFor(() => {
-      expect(mockedApi.post).toHaveBeenCalledWith('/events/1/book', { tickets: 3 });
+      expect(mockedPost).toHaveBeenCalledWith('/events/1/book', { tickets: 3 });
     });
   });
 });

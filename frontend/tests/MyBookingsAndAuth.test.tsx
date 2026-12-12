@@ -21,7 +21,7 @@ vi.mock('../src/api/client', async () => {
   };
 });
 
-const mockedApi = vi.mocked(apiClient);
+const mockedGet = vi.mocked(apiClient.get);
 
 describe('LoginPage & MyBookingsPage', () => {
   beforeEach(() => {
@@ -124,7 +124,7 @@ describe('LoginPage & MyBookingsPage', () => {
       },
     ];
 
-    mockedApi.get.mockResolvedValueOnce({ data: { bookings } });
+    mockedGet.mockResolvedValueOnce({ data: { bookings } });
 
     render(
       <MemoryRouter>
