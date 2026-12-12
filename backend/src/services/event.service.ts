@@ -27,11 +27,16 @@ export class EventService {
     return this.events.search(filters);
   }
 
-  async updateEvent(id: number, input: UpdateEventInput): Promise<Event> {
+  private async getEventOrThrow(id: number): Promise<Event> {
     const existing = await this.events.findById(id);
     if (!existing) {
       throw new AppError(404, 'Event not found');
     }
+    return existing;
+  }
+
+  async updateEvent(id: number, input: UpdateEventInput): Promise<Event> {
+    const existing = await this.getEventOrThrow(id);
 
     if (input.eventCode && input.eventCode !== existing.eventCode) {
       const codeOwner = await this.events.findByEventCode(input.eventCode);
@@ -44,11 +49,7 @@ export class EventService {
   }
 
   async deleteEvent(id: number): Promise<void> {
-    const existing = await this.events.findById(id);
-    if (!existing) {
-      throw new AppError(404, 'Event not found');
-    }
-
+    await this.getEventOrThrow(id);
     await this.events.delete(id);
   }
 }
