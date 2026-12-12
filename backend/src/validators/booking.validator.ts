@@ -1,17 +1,18 @@
 import { z } from 'zod';
 
-export const addSeatsSchema = z.object({
-  seats: z
+function positiveIntField(label: string) {
+  return z
     .number()
-    .int('Seats must be a whole integer')
-    .min(1, 'Seats must be at least 1'),
+    .int(`${label} must be a whole integer`)
+    .min(1, `${label} must be at least 1`);
+}
+
+export const addSeatsSchema = z.object({
+  seats: positiveIntField('Seats'),
 });
 
 export const bookEventSchema = z.object({
-  tickets: z
-    .number()
-    .int('Tickets must be a whole integer')
-    .min(1, 'Tickets must be at least 1'),
+  tickets: positiveIntField('Tickets'),
 });
 
 export type AddSeatsInput = z.infer<typeof addSeatsSchema>;

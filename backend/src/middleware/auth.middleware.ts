@@ -1,6 +1,13 @@
 import { NextFunction, Request, Response } from 'express';
 import { AppError } from '../errors/AppError';
-import { verifyAuthToken } from '../utils/jwt';
+import { AuthTokenPayload, verifyAuthToken } from '../utils/jwt';
+
+export function getAuthenticatedUser(req: Request): AuthTokenPayload {
+  if (!req.user) {
+    throw new AppError(401, 'Authentication required');
+  }
+  return req.user;
+}
 
 export function authenticate(req: Request, _res: Response, next: NextFunction): void {
   const authHeader = req.headers.authorization;
