@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { eventService } from '../services/event.service';
 import { asyncHandler } from '../utils/asyncHandler';
 import { parsePositiveIntId } from '../utils/params';
+import { addSeatsSchema } from '../validators/booking.validator';
 import {
   createEventSchema,
   searchEventsQuerySchema,
@@ -38,4 +39,11 @@ export const deleteEvent = asyncHandler(async (req: Request, res: Response): Pro
   const id = parsePositiveIntId(String(req.params.id), 'event ID');
   await eventService.deleteEvent(id);
   res.status(200).json({ message: 'Event deleted successfully' });
+});
+
+export const addSeats = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+  const id = parsePositiveIntId(String(req.params.id), 'event ID');
+  const { seats } = addSeatsSchema.parse(req.body);
+  const event = await eventService.addSeats(id, seats);
+  res.status(200).json({ event });
 });

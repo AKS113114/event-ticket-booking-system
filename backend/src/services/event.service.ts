@@ -52,6 +52,11 @@ export class EventService {
     await this.getEventOrThrow(id);
     await this.events.delete(id);
   }
+
+  async addSeats(id: number, seats: number): Promise<Event> {
+    await this.getEventOrThrow(id);
+    return this.events.incrementSeats(id, seats);
+  }
 }
 
 export const eventService = new EventService();

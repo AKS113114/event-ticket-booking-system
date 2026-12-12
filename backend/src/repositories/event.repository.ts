@@ -69,6 +69,15 @@ export class EventRepository {
   async delete(id: number): Promise<Event> {
     return prisma.event.delete({ where: { id } });
   }
+
+  async incrementSeats(id: number, seats: number): Promise<Event> {
+    return prisma.event.update({
+      where: { id },
+      data: {
+        seatsAvailable: { increment: seats },
+      },
+    });
+  }
 }
 
 export const eventRepository = new EventRepository();
