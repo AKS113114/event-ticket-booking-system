@@ -31,6 +31,16 @@ function toPublicUser(user: User): PublicUser {
 export class AuthService {
   constructor(private readonly users: UserRepository = userRepository) {}
 
+  private buildAuthResult(user: User): AuthResult {
+    const token = signAuthToken({
+      userId: user.id,
+      email: user.email,
+      role: user.role,
+    });
+
+    return { user: toPublicUser(user), token };
+  }
+
   async register(input: RegisterInput): Promise<AuthResult> {
     const normalizedEmail = input.email.toLowerCase();
     const existing = await this.users.findByEmail(normalizedEmail);
@@ -46,13 +56,7 @@ export class AuthService {
       role: Role.USER,
     });
 
-    const token = signAuthToken({
-      userId: user.id,
-      email: user.email,
-      role: user.role,
-    });
-
-    return { user: toPublicUser(user), token };
+    return this.buildAuthResult(user);
   }
 
   async login(input: LoginInput): Promise<AuthResult> {
@@ -67,13 +71,7 @@ export class AuthService {
       throw new AppError(401, 'Invalid email or password');
     }
 
-    const token = signAuthToken({
-      userId: user.id,
-      email: user.email,
-      role: user.role,
-    });
-
-    return { user: toPublicUser(user), token };
+    return this.buildAuthResult(user);
   }
 }
 
